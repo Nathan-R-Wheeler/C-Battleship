@@ -65,7 +65,7 @@ int main() {
 		putchar('\n');
 		//prompt the user for input
 		//
-		printf("Press ""G"" for guess, or ""B"" for bomb, or ""Q"" to quit! (Bombs: %d \n",numBombs );
+		printf("Press ""G"" for guess, or ""B"" for bomb, or ""Q"" to quit! Bombs: %d \n",numBombs );
 		scanf(" %c", &userInput);
 
 		//if the user enters an input, count the attempt
@@ -74,59 +74,66 @@ int main() {
 		//if user choses bomb
 		if (userInput == 'B' || userInput == 'b'){
 
-			if(numBombs > 0){			
-		       		//get the coordinate of the bomb from the user
-		       		printf("Please enter the coordinate of the bomb: \n");
-		       		scanf("%d %d", &row, &col);
+			//if the user is out of bombs, don't let them bomb
+			if(numBombs <= 0){
+                        	printf("You are out of bombs!\n");
+				//did not actually guess, return attempt
+				attempts--;
+
+			//if here, everything is good, bombs away!
+			}else{
+
+	     			//get the coordinate of the bomb from the user
+	       			printf("Please enter the coordinate of the bomb: \n");
+	       			scanf("%d %d", &row, &col);
+
 
 				//check if the input is within range
-				if((row <= 5) && (col <= 5)){
+				if( ( (row <= (SIZE -1)) && (row > -1) ) && ((col <= (SIZE -1)) && ( col > -1) ) ){
 
 					//check to see if the coordinate has been shot
 					if(alreadyGuessed(row, col, userBoard) == 1){
-					printf("You already Bombed here!\n");
+					printf("You already Bombed here!\n\n\n");
 					}else{
 
 		       
 						//call the bombing function
 						int bombHits = useBomb(row, col, shipBoard, userBoard);
-			
+
+						//used a bomb, count it
+						numBombs--;
+
 						//count the hits by bombs
-		       	
 						hits += bombHits;
-		       				if(bombHits > 0){
-		       					printf("HIT!!! You blew %d ship(s) to Smithereens!!!\n", bombHits);
-		       				}else{
-		       					printf("The bomb missed!! What a waste! \n");
-		       				}
-		    		
 
+						//if you hit something
+	       					if(bombHits > 0){
+	       						printf("HIT!!! You blew %d ship(s) to Smithereens!!!\n\n\n", bombHits);
+						}else{
+		       					printf("The bomb missed!! What a waste! \n\n\n");
+		 				}
 
-		       				//used a bomb, one less
-		       				numBombs--;
 					}
 
 				//check how many bombs are left
-				}else if(numBombs <= 0){
-					printf("You are out of bombs!\n");
+				}else{
+					printf("Invalid range!\n\n\n");
+					attempts--;
 				}		
-			}else if(userInput > 5 || userInput < 0){
-				printf("The coordinates %d %d are out of range!\n", row, col);
-				attempts--;
 			}
-
+		
 		//If the user guesses	
 		}else if(userInput == 'G' || userInput == 'g'){
-			printf("Please emter the shot coordinate: \n");
+			printf("Please enter the shot coordinate: \n");
 			scanf("%d %d",&row ,&col);
 
 			//check to see if the input is within range
-			if((row <= 5) && (col <= 5)){
+			if( ( (row <= (SIZE -1)) && (row > -1) ) && ((col <= (SIZE -1)) && ( col > -1) ) ){
 
 				//check to see if the coordinate has been hit
 				if(alreadyGuessed(row, col, shipBoard) == 1){
 			
-					printf("You already chose this coordinate!\n");
+					printf("You already chose this coordinate!\n\n\n");
 				}else{
 					//it has not already been shot at, shoot at it
 				
@@ -153,9 +160,9 @@ int main() {
 
 					}
 				}
-			}else if (userInput > 5 || userInput < 0){
+			}else if (userInput > (SIZE -1) || userInput <= -1){
 				//the user input was out of range
-				printf("Error, %d %d is out of range\n", row, col);
+				printf("Error, %d %d is out of range\n\n\n", row, col);
 				attempts--;
 			}
 		//if the user choses to quit
@@ -163,16 +170,17 @@ int main() {
 			printf("Sorry to see you go!\n");
 			return 0;
 		//if the user enters not q, g, or b
-		}else if((userInput != 'B' || userInput != 'b') || (userInput != 'G' || userInput != 'g') || (userInput != 'q' || userInput != 'Q')){
-			printf("Invalid input, Please choose from the choices!\n");
+		}else if((userInput != 'B' && userInput != 'b') && (userInput != 'G' && userInput != 'g') && (userInput != 'q' && userInput != 'Q')){
+			printf("Invalid input, Please choose from the choices!\n\n\n");
 			attempts--;
 		}
-
-		//if user choses regular
+		
+		//Clears the input buffer to avoid blank attempts
+		while(getchar() != '\n');
 
 	
-
-	}while(hits < 5);    
+	
+	}while(hits < SHIPS);    
     
     
     
@@ -200,30 +208,6 @@ void initializeBoard(char board[SIZE][SIZE]) {
 	putchar('\n');
     }
 
-    //now place the ships on the board
-    //var for how many ships have been put on board
-    /*int placedShips = 0;
-
-    //loop through and place ships
-    while (placedShips < SHIPS){
-    	//make variables for the row and column the shipt are placed at
-	int row = rand() % SIZE;
-       	int col = rand() % SIZE;
-
-	//check to make sure there are no duplicates
-	if(board[row][col] == '~'){
-		board[row][col] = 'S';
-		placedShips++;
-	}
-    }
-
-    printf("\n \n \n NEW BOARD \n");
-    for(int i = 0; i < SIZE; i++){
-    	for(int j = 0; j < SIZE; j++){
-		printf("%c ", board[i][j]);
-	}
-	putchar('\n');
-    }*/
 }
 
 //place the ships on the hidden array
@@ -244,14 +228,6 @@ void placeShips(char board[SIZE][SIZE]){
                 placedShips++;
         }
     }
-
-    /*printf("\n \n \n SHIP BOARD: \n");
-    for(int i = 0; i < SIZE; i++){
-        for(int j = 0; j < SIZE; j++){
-                printf("%c ", board[i][j]);
-        }
-        putchar('\n');
-    }*/
 
 }
 
@@ -329,7 +305,7 @@ int useBomb(int centerRow, int centerCol, char shipBoard[SIZE][SIZE], char userB
 		for(int j = centerCol - 1; j <= centerCol + 1; j ++){
 				
 			//check to see if we are in the boundary of the game board
-			if( ( (i >= 0) && (i < SIZE) ) && ( (j >= 0) && (j < SIZE) ) ){
+			if( i >= 0 && i < SIZE  && j >= 0 && j < SIZE ){
 			//if a ship is found on the shipBoard, we take it off and replace with X
 				//for hits
 				if (isShip(i, j, shipBoard) == 1){
